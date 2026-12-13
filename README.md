@@ -2,6 +2,12 @@
 
 Headless RTL shopping cart for React and Next.js. Prices formatted in Toman. No backend, no authentication, no database.
 
+## Used in production
+
+Live on [organikan-co.com](https://organikan-co.com), an Iranian organic food shop. Cart drawer open with one item:
+
+![RTL cart drawer on organikan-co.com](https://raw.githubusercontent.com/amir-laal-mousavi/rtl-persian-cart/main/docs/cart-drawer.png)
+
 ## Install
 
 ```bash
