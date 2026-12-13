@@ -1,6 +1,6 @@
 # rtl-persian-cart
 
-Headless RTL Persian shopping cart for React and Next.js. Prices in Toman. No backend, no auth, no server secrets.
+Headless RTL shopping cart for React and Next.js. Prices formatted in Toman. No backend, no authentication, no database.
 
 ## Install
 
@@ -40,35 +40,69 @@ export default function Page() {
 
 ### `CartProvider`
 
-Wraps the Zustand store. Provide it once at the top of your cart UI tree.
+Wraps the Zustand store. Provide it once at the top of your cart UI tree. It holds cart state locally — no network request is made.
 
 ### `useCart()`
 
-Returns the store state and actions:
-- `items` — cart line items
-- `addItem(item)` — add or merge a product
-- `removeItem(id)` — remove a product
-- `updateQuantity(id, qty)` — change quantity
-- `clearCart()` — empty the cart
-- `getTotalItems()` — total count
-- `getTotalPrice()` — total in Toman
+Returns store state and actions:
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | `CartItem[]` | Cart line items |
+| `addItem(item)` | `(item: CartItem) => void` | Add or merge a product by id |
+| `removeItem(id)` | `(id: string) => void` | Remove a product from the cart |
+| `updateQuantity(id, qty)` | `(id: string, quantity: number) => void` | Change quantity; removes item at 0 |
+| `clearCart()` | `() => void` | Empty the cart |
+| `getTotalItems()` | `() => number` | Sum of all item quantities |
+| `getTotalPrice()` | `() => number` | Sum of `price × quantity` in Toman |
+
+`CartItem` shape:
+
+```ts
+{
+  id: string
+  name: string
+  image?: string
+  price: number           // in Toman
+  quantity: number
+  maxStock?: number
+  weight?: string
+  packaging?: string
+}
+```
 
 ### `CartDrawer`
 
-Slide-out drawer from the right (RTL). Props:
-- `open` (boolean)
-- `onOpenChange` (boolean) => void
-- `onCheckout` (items) => void | Promise<void> — optional, called when user taps checkout
-- `className` — optional Tailwind classes
+RTL slide-out drawer that opens from the right edge.
 
-## Features
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `open` | `boolean` | yes | Controls drawer visibility |
+| `onOpenChange` | `(open: boolean) => void` | yes | Called when the drawer should close |
+| `onCheckout` | `(items: CartItem[]) => void \| Promise<void>` | no | Called when the user taps checkout |
+| `className` | `string` | no | Extra Tailwind classes on the drawer |
 
-- Right-to-left layout (`dir="rtl"`)
-- Persian numerals and Toman formatting (`Intl.NumberFormat("fa-IR")`)
-- Quantity `+` / `-` controls with max-stock handling
-- Delete item button
-- Mobile-friendly drawer panel
-- No backend, no database, no authentication
+## What it does
+
+- Renders the drawer with `dir="rtl"` so Persian text and controls align right-to-left.
+- Formats prices with `Intl.NumberFormat("fa-IR")` and appends "تومان".
+- Keeps quantity `+` / `-` controls and a delete button for each line item.
+- Respects `maxStock` — disables `+` when the limit is reached.
+- Renders an empty state when the cart has no items.
+- Calls `onCheckout` with the current items when the user confirms.
+
+## What it does not do
+
+- No backend, no database, no Prisma, no server sync.
+- No authentication or user accounts.
+- No payment processing — `onCheckout` passes items to your own handler.
+- No CSS framework beyond Tailwind classes you already use.
+
+## Accessibility
+
+- Delete and quantity buttons carry `aria-label` in Persian.
+- Buttons are keyboard-focusable with visible focus rings.
+- Colour contrast meets WCAG AA for text on the drawer surface.
 
 ## License
 
